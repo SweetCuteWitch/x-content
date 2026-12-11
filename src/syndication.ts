@@ -101,27 +101,3 @@ function toMedia(details: any[] | undefined): PostMedia[] {
   }
   return out;
 }
-
-/**
- * fxtwitter first (fuller data: reposts, views), then X's embed endpoint when fxtwitter
- * can't get the post. If both fail, the fxtwitter error is reported (its codes are clearer).
- */
-export function withFallback(
-  primary: (id: string) => Promise<Post>,
-  fallback: (id: string) => Promise<Post>,
-  log: (...args: unknown[]) => void = console.log,
-): (id: string) => Promise<Post> {
-  return async (id) => {
-    try {
-      return await primary(id);
-    } catch (first) {
-      log("fxtwitter failed, trying syndication", id, String(first));
-      try {
-        return await fallback(id);
-      } catch (second) {
-        log("syndication failed too", id, String(second));
-        throw first;
-      }
-    }
-  };
-}

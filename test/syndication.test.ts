@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { PostUnavailableError } from "../src/fxtwitter.js";
-import { fetchPostSyndication, syndicationToken, toPostSyndication, withFallback } from "../src/syndication.js";
-import type { Post } from "../src/types.js";
+import { fetchPostSyndication, syndicationToken, toPostSyndication } from "../src/syndication.js";
 
 // Real response for status 1964084223871971826 (trimmed).
 const photoTweet = {
@@ -104,27 +103,5 @@ describe("fetchPostSyndication", () => {
       expect(err).toBeInstanceOf(PostUnavailableError);
       expect(err.code).toBe(404);
     }
-  });
-});
-
-describe("withFallback", () => {
-  const post = { id: "1" } as Post;
-
-  it("uses the second source when the first fails", async () => {
-    const get = withFallback(async () => { throw new PostUnavailableError("NOT_FOUND", 404); }, async () => post, () => {});
-    expect(await get("1")).toBe(post);
-  });
-
-  it("does not call the second source when the first works", async () => {
-    let called = false;
-    const get = withFallback(async () => post, async () => { called = true; return post; }, () => {});
-    await get("1");
-    expect(called).toBe(false);
-  });
-
-  it("reports the first error when both fail", async () => {
-    const first = new PostUnavailableError("PRIVATE_TWEET", 401);
-    const get = withFallback(async () => { throw first; }, async () => { throw new Error("second"); }, () => {});
-    expect(await get("1").catch((e) => e)).toBe(first);
   });
 });
