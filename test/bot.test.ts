@@ -181,6 +181,35 @@ describe("handleUpdate", () => {
     expect(calls[0].params.text).toContain("аккаунт закрыт");
   });
 
+  it("handles channel posts and does not name the channel under its own post", async () => {
+    const { tg, calls } = fakeTelegram();
+    const post: TgMessage = {
+      message_id: 9,
+      chat: { id: -1002, type: "channel" },
+      sender_chat: { id: -1002, title: "Мой канал" },
+      text: "https://x.com/jack/status/20",
+    };
+    await handleUpdate({ update_id: 1, channel_post: post }, deps(tg));
+    expect(calls.map((c) => c.method)).toEqual(["sendMessage", "deleteMessage"]);
+    expect(calls[0].params.chat_id).toBe(-1002);
+    expect(calls[0].params.text).not.toContain("Мой канал");
+    expect(calls[0].params.text).not.toContain(" · от ");
+    expect(calls[1].params).toEqual({ chat_id: -1002, message_id: 9 });
+  });
+
+  it("shows the admin's signature on channel posts when the channel has them", async () => {
+    const { tg, calls } = fakeTelegram();
+    const post: TgMessage = {
+      message_id: 9,
+      chat: { id: -1002, type: "channel" },
+      sender_chat: { id: -1002, title: "Мой канал" },
+      author_signature: "Аня",
+      text: "https://x.com/jack/status/20",
+    };
+    await handleUpdate({ update_id: 1, channel_post: post }, deps(tg));
+    expect(calls[0].params.text).toContain(" · от Аня");
+  });
+
   it("still succeeds when the bot may not delete messages", async () => {
     const { tg, calls } = fakeTelegram({ always: ["deleteMessage"] });
     await handleUpdate({ update_id: 1, message: message("https://x.com/jack/status/20") }, deps(tg));

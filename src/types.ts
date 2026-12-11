@@ -22,6 +22,8 @@ export interface TgMessage {
   chat: { id: number; type: string };
   from?: TgUser;
   sender_chat?: { id: number; title?: string };
+  /** Signature of the admin who published a channel post, when the channel shows signatures. */
+  author_signature?: string;
   text?: string;
   caption?: string;
   entities?: TgEntity[];
@@ -32,6 +34,7 @@ export interface TgMessage {
 export interface TgUpdate {
   update_id: number;
   message?: TgMessage;
+  channel_post?: TgMessage;
 }
 
 // A post from X, reduced to what the bot shows.

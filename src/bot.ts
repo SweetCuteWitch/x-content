@@ -17,7 +17,8 @@ export interface BotDeps {
 }
 
 export async function handleUpdate(update: TgUpdate, deps: BotDeps): Promise<void> {
-  const msg = update.message;
+  // Groups send `message`, channels send `channel_post`; both are handled the same way.
+  const msg = update.message ?? update.channel_post;
   if (!msg || msg.from?.is_bot) return;
   if (deps.allowedChatIds?.length && !deps.allowedChatIds.includes(msg.chat.id)) return;
 
@@ -95,6 +96,9 @@ function commonParams(msg: TgMessage): Record<string, unknown> {
 }
 
 function senderName(msg: TgMessage): string | undefined {
+  // A channel post (or an anonymous group admin) is sent "by the chat itself": naming the chat
+  // under its own post says nothing, so show the admin's signature if the channel has them on.
+  if (msg.sender_chat?.id === msg.chat.id) return msg.author_signature || undefined;
   if (msg.sender_chat?.title) return msg.sender_chat.title;
   if (!msg.from) return undefined;
   return [msg.from.first_name, msg.from.last_name].filter(Boolean).join(" ");

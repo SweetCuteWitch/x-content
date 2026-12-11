@@ -18,7 +18,7 @@ const api = (method, params) =>
 const set = await api("setWebhook", {
   url: WEBHOOK_URL,
   secret_token: WEBHOOK_SECRET,
-  allowed_updates: ["message"],
+  allowed_updates: ["message", "channel_post"],
   drop_pending_updates: true,
 });
 console.log("setWebhook:", set);
