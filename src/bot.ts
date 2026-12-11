@@ -1,8 +1,9 @@
-import { fetchPost as defaultFetchPost, PostUnavailableError } from "./fxtwitter.js";
+import { fetchPost as fetchPostFx, PostUnavailableError } from "./fxtwitter.js";
 import { fitsCaption, MESSAGE_LIMIT, CAPTION_LIMIT, postParts, render, shortCaption } from "./format.js";
 import { lastStatusId, senderComment } from "./links.js";
 import { planMedia as defaultPlanMedia, UPLOAD_LIMIT, type SendItem } from "./media.js";
 import { TelegramError, type Telegram } from "./telegram.js";
+import { fetchPostSyndication, withFallback } from "./syndication.js";
 import type { Post, TgMessage, TgUpdate } from "./types.js";
 
 export interface BotDeps {
@@ -29,7 +30,7 @@ export async function handleUpdate(update: TgUpdate, deps: BotDeps): Promise<voi
 
   let post: Post;
   try {
-    post = await (deps.fetchPost ?? defaultFetchPost)(statusId);
+    post = await (deps.fetchPost ?? withFallback(fetchPostFx, fetchPostSyndication, log))(statusId);
   } catch (err) {
     log("fetchPost failed", statusId, err);
     // Keep the original message, the link still works for people.
